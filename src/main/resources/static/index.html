@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QueryWatch SQL Server performance monitoring dashboard">
+  <title>QueryWatch — Database observability</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">Q</span><span>query<span class="brand-light">watch</span><small>DATABASE OBSERVABILITY</small></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+    <a class="nav-item" href="#queries"><span>⌁</span> Slow queries <b id="nav-query-count">7</b></a>
+    <a class="nav-item" href="#sessions"><span>◉</span> Sessions</a>
+    <div class="sidebar-bottom">
+      <div class="connection-card"><span class="pulse"></span><div><strong>Database connection</strong><small id="connection-label">Demo environment</small></div></div>
+      <div class="profile"><div class="avatar">QW</div><div><strong>QueryWatch</strong><small>Community Edition</small></div><span class="dots">···</span></div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="mobile-brand"><span class="brand-mark">Q</span> QueryWatch</div><div class="breadcrumb">Workspace <span>/</span> <strong>Overview</strong></div>
+      <div class="top-actions"><span class="live-indicator"><i></i> LIVE MONITORING</span><button class="icon-button" id="refresh-btn" title="Refresh data">↻</button><div class="avatar small-avatar">QW</div></div>
+    </header>
+    <div class="content" id="overview">
+      <section class="page-heading"><div><div class="eyebrow">DATABASE OVERVIEW</div><h1>Good evening <span class="wave">✦</span></h1><p>Here's what's happening with your database right now.</p></div><div class="heading-meta"><span class="server-chip"><span class="status-dot"></span><span id="server-name">QUERYWATCH-DEMO</span></span><span class="updated">Updated <b id="last-updated">just now</b></span></div></section>
+      <section class="metric-grid">
+        <article class="metric-card"><div class="metric-top"><span>Active sessions</span><span class="metric-icon blue">◉</span></div><div class="metric-value" id="active-sessions">18</div><div class="metric-foot"><span class="good">● Connected</span><span>Current connections</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>Slow queries</span><span class="metric-icon orange">⌁</span></div><div class="metric-value" id="slow-queries">7</div><div class="metric-foot"><span class="warning">Needs attention</span><span>Tracked in cache</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>Avg. query duration</span><span class="metric-icon purple">◷</span></div><div class="metric-value"><span id="avg-duration">142.6</span><small> ms</small></div><div class="metric-foot"><span class="neutral">Performance</span><span>Average duration</span></div></article>
+        <article class="metric-card"><div class="metric-top"><span>Database status</span><span class="metric-icon green">⌁</span></div><div class="metric-value status-value" id="db-status">Healthy</div><div class="metric-foot"><span class="good">● Operational</span><span id="db-name">TradingDB</span></div></article>
+      </section>
+      <section class="dashboard-grid">
+        <article class="panel chart-panel"><div class="panel-heading"><div><h2>Query performance</h2><p>Average execution duration over time</p></div><span class="period-pill">Today ▾</span></div><div class="chart-wrap"><canvas id="performance-chart"></canvas></div><div class="chart-legend"><span><i></i> Avg. duration <b id="chart-current">143 ms</b></span><span class="chart-note">Lower is better</span></div></article>
+        <article class="panel health-panel"><div class="panel-heading"><div><h2>System health</h2><p>Resource utilization snapshot</p></div><span class="health-check">✓</span></div><div class="health-row"><div class="health-label"><span>CPU utilization</span><b id="cpu-value">34%</b></div><div class="progress"><i id="cpu-bar" style="width:34%"></i></div></div><div class="health-row"><div class="health-label"><span>Memory utilization</span><b id="memory-value">61%</b></div><div class="progress purple-progress"><i id="memory-bar" style="width:61%"></i></div></div><div class="health-divider"></div><div class="health-detail"><span>Server uptime</span><b id="uptime">12 days, 4 hours</b></div><div class="health-detail"><span>Database</span><b id="health-db">TradingDB</b></div><div class="health-detail"><span>Monitoring mode</span><b id="mode-label">DEMO</b></div></article>
+      </section>
+      <section class="panel table-panel" id="queries"><div class="panel-heading table-heading"><div><h2>Top slow queries</h2><p>Queries with the highest observed execution time</p></div><a class="text-link" href="#queries">View all queries <span>→</span></a></div>
+        <div class="table-tools"><label class="search-box"><span>⌕</span><input id="query-search" type="search" placeholder="Search queries or procedures..."></label><span class="table-count" id="query-count">7 queries monitored</span></div>
+        <div class="table-scroll"><table><thead><tr><th>QUERY / PROCEDURE</th><th>MAX DURATION</th><th>AVG. CPU</th><th>EXECUTIONS</th><th>SEVERITY</th></tr></thead><tbody id="query-table"><tr><td colspan="5" class="loading">Loading query metrics…</td></tr></tbody></table></div>
+      </section>
+      <section class="panel table-panel sessions-panel" id="sessions"><div class="panel-heading table-heading"><div><h2>Active sessions</h2><p>Current connections to your database</p></div><span class="subtle-tag">AUTO-REFRESH · 30 SEC</span></div><div class="table-scroll"><table><thead><tr><th>SESSION</th><th>LOGIN</th><th>HOST / APPLICATION</th><th>COMMAND</th><th>ELAPSED</th><th>STATUS</th></tr></thead><tbody id="session-table"><tr><td colspan="6" class="loading">Loading sessions…</td></tr></tbody></table></div></section>
+      <footer><span>QueryWatch <b>v1.0.0</b> · Open-source database observability</span><span>Built for developers, by developers <span class="footer-heart">♥</span></span></footer>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body></html>
